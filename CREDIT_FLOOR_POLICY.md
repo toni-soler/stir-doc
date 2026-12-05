@@ -109,3 +109,18 @@ marketplace to its community).
   vote and execution, staleness, append-only) and `SevenKeysCryptoTest` (schemas and bounds).
 - STIR frontend: `credit-floor.test.mjs`, `governance-signer.test.mjs`, the manual tests.
 - End to end: `stir-main/scripts/credit_floor_e2e.py` on an isolated stack.
+
+### Results (2026-12-05)
+
+| Gate | Result |
+|---|---|
+| osTRIS `mvn verify` (PostgreSQL 17, DEV VM) | 275 tests; the only failures are the 5 already failing on `main` (4 `ProtocolProofOutboxPostgresTest`, 1 unowned-controller case in `ProvisioningAndDiscoveryPostgresTest`). `CreditFloorPolicyPostgresTest` validates the schema like production (`ddl-auto=validate`), which caught a `char(64)` mapping a real stack refused. |
+| STIR backend `mvn verify` | 322/322. |
+| STIR frontend | `npm test` 85/85, `npm run build`, `npm run i18n:validate` (12 locales). |
+| HTTP E2E, isolated stack | `credit_floor_e2e.py` PASS; regressions `smoke`, `economic_exchange_e2e`, `ordinary_governance_e2e`, `agreement_fulfilment_e2e`, `community_value_governance_e2e`, `consent_retention_e2e` PASS. |
+| Browser | `credit_floor_browser.py` PASS (including a reload of the route); `governance_ui_browser.py` PASS (bootstrap with schema 2, 7-of-7 amendment, suspension, rotation). |
+| Manual | Both copies updated; screenshots retaken with `manual_screenshots.py` (economic profile, new credit limit screen). |
+
+Found and fixed on the way: the controller resolved the community outside a transaction, where STIR
+does not set the tenant for RLS (403); a community without seven keys reported its default bounds as
+constitutional.

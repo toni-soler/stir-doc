@@ -146,8 +146,8 @@ Los dos contenedores de restore de auditoría se detuvieron tras las pruebas; su
 - **Evidence:** `SevenKeysService.java` rama `REPLACE_CONTROLLER`, `CREDENTIAL_RECOVERY.md` § recovery.
 - **Root cause:** falta contrato de verificación entre osTRIS/STIR, no un bug de UI.
 - **Recommended remediation:** resolver el SPEC GAP entre autoridades de protocolo, con vectores normativos y pruebas; no implementar durante esta auditoría.
-- **Status:** FOUND; abierto.
-- **Regression test:** resolución FINAL válida activa sólo el reemplazo exacto; casos no-finales, de otro tenant/community/subject o apelados rechazan.
+- **Status:** FOUND; abierto. **Actualización 2026-12-07:** cerrado por una regla comunitaria decidida por el propietario del producto en lugar del contrato osTRIS: seis asientos restantes + Guardián + posesión de la llave nueva inician un aviso público de 7 días durante el cual la credencial suspendida puede objetar y cancelar el reemplazo; la activación lo vuelve a comprobar todo (`CREDENTIAL_RECOVERY.md`, `VALIDATION_CONTROLLER_REPLACEMENT.md`). STIR sigue sin verificar identidades reales: lo atestiguan las seis firmas.
+- **Regression test:** resolución FINAL válida activa sólo el reemplazo exacto; casos no-finales, de otro tenant/community/subject o apelados rechazan. *(Sustituido por `ControllerReplacementPostgresTest` y el E2E HTTP `market_integrity_e2e.py`.)*
 
 ### AUD-003 — PRODUCT DECISION — alta cross-device en rotación/reemplazo
 

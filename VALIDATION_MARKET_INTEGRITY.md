@@ -79,7 +79,9 @@ and osTRIS EXCHANGE contracts are unchanged. No Java–.NET contract applies.
 
 **Not a PASS:** controller replacement cannot activate. STIR has no trustworthy
 verified FINAL resolution/appeal proof from osTRIS; see
-`CREDENTIAL_RECOVERY.md`. Likewise related-account clusters require a lawful
+`CREDENTIAL_RECOVERY.md`. *(Superseded 2026-12-07: replacement now follows the
+community rule - six other seats, Guardian, new-key possession, 7-day public
+notice, the replaced holder's objection - `VALIDATION_CONTROLLER_REPLACEMENT.md`.)* Likewise related-account clusters require a lawful
 private identity-continuity adapter. These are explicit gaps, not silently
 simulated successes.
 

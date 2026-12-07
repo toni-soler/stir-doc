@@ -62,11 +62,12 @@ Guardian credential - has no recovery path in the current design: there is no
 6-of-6 to ask, and no fallback threshold is introduced to work around that
 (no master key, no emergency 5-of-7 constitutional path, no SuperAdmin
 recovery, no server-generated replacement key, no quorum downgrade). This is
-deliberate fail-closed behavior, not an oversight, and it is the same
-engineering posture as `REPLACE_CONTROLLER`'s
-`FINAL_RESOLUTION_VERIFICATION_UNAVAILABLE` gap in `CREDENTIAL_RECOVERY.md`:
-an unsafe shortcut here would make catastrophic loss a backdoor instead of a
-hard problem. A normative design for multi-key catastrophic recovery -
+deliberate fail-closed behavior, not an oversight: an unsafe shortcut here
+would make catastrophic loss a backdoor instead of a hard problem. (A single
+departed seat holder is no longer in this category: `REPLACE_CONTROLLER` now
+works through the six other seats, the Guardian, a 7-day public notice and the
+replaced holder's right to object - `CREDENTIAL_RECOVERY.md`. That path still
+needs the Guardian and the other six, so it does not help here.) A normative design for multi-key catastrophic recovery -
 almost certainly needing real-world, out-of-band re-attestation of
 seat-holder identity before any credential can be reinstated - remains an
 open SPEC GAP.

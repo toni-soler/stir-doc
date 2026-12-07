@@ -72,7 +72,7 @@ legal/compliance engine - no jurisdiction, no data-category taxonomy, no configu
 deletion-vs-anonymization choice. The one real action is anonymization.
 
 **The floor is a code constant, not a Seven Keys field.** `RetentionService.MINIMUM_RETENTION_PERIOD_DAYS = 90`
-is enforced the same way `REPLACE_CONTROLLER` is fail-closed - by construction, not by a
+is enforced by construction (as the controller-replacement notice period is), not by a
 constitutional amendment path. This was a deliberate choice against extending Seven
 Keys' constitution schema (`SevenKeysService.initialConstitution()`/`validateConstitution()`):
 that schema requires an exact key-set match everywhere a 7-of-7 amendment is proposed,

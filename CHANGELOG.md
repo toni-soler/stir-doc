@@ -1,5 +1,9 @@
 # Changelog
 
+## Seven Keys controller replacement and WebAuthn custody policy
+
+`CREDENTIAL_RECOVERY.md`: `REPLACE_CONTROLLER` is no longer fail-closed. A departed seat holder is replaced by a community rule instead of the missing osTRIS final-resolution contract: Guardian suspension first, six other seats signing the exact proposal, Guardian execution and new-key possession starting a public 7-day notice, the replaced holder's right to object with the old key (`STIR:MARKET:OBJECTION:V1`), and activation that re-checks everything. STIR still does not verify real-world identity; the six signatures attest it. No 6-of-7 constitutional path, no Guardian choice of a seat holder, no superadmin. `WEBAUTHN_HARDWARE_CUSTODY.md`: seats and the Guardian need user verification and a device-bound credential; synced passkeys are refused. Validation: `VALIDATION_CONTROLLER_REPLACEMENT.md`. The superseded fail-closed statements in `FULL_SYSTEM_AUDIT.md` (AUD-007), `VALIDATION_MARKET_INTEGRITY.md`, `VALIDATION_SEVEN_KEYS_UI.md`, `GOVERNANCE_CAPTURE_THREAT_MODEL.md` and `CONSENT_RETENTION.md` are annotated, not rewritten.
+
 ## Agreement cases
 
 `AGREEMENT_CASES.md` and `VALIDATION_AGREEMENT_CASES.md`: cases, separate decisions, appeals, containment and adjudicated reversals; the new osTRIS resolution surface and why it does not close SPEC GAP 1.

@@ -66,6 +66,10 @@ coordinator's browser never see another keyholder's private key.
 `REPLACE_CONTROLLER` remains visibly fail-closed in the UI (a warning banner
 citing the same `FINAL_RESOLUTION_VERIFICATION_UNAVAILABLE` gap
 `CREDENTIAL_RECOVERY.md` documents) - the UI does not hide or work around it.
+*(Superseded 2026-12-07: controller replacement now works through the community
+rule in `CREDENTIAL_RECOVERY.md`; the screen proposes it, starts the 7-day notice,
+shows the countdown, lets the old key object and activates it after the notice -
+`VALIDATION_CONTROLLER_REPLACEMENT.md`.)*
 
 ## Bugs found and fixed during real end-to-end browser testing
 

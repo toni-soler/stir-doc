@@ -15,8 +15,9 @@ raw Ed25519 encoded as unpadded base64url. The payload includes tenantId,
 communityId, authorityId/version, proposalId, actionType, beforeDigest,
 afterDigest, sorted affectedFields, reason, sorted evidenceRefs, sequence and the
 exact after object. `STIR:MARKET:BOOTSTRAP:V1`,
-`STIR:MARKET:GUARDIAN:V1` and `STIR:MARKET:POSSESSION:V1` separate bootstrap,
-Guardian execution and new-key possession signatures. Signatures cannot be
+`STIR:MARKET:GUARDIAN:V1`, `STIR:MARKET:POSSESSION:V1` and
+`STIR:MARKET:OBJECTION:V1` separate bootstrap, Guardian execution, new-key
+possession and a replaced holder's objection. Signatures cannot be
 replayed across actions, proposals, communities or changed payloads. Each seat
 counts once; old or suspended credentials do not count.
 
@@ -34,6 +35,11 @@ The currently enumerated protected actions are `AMEND_CONSTITUTION`,
 `REPLACE_CONTROLLER`. The constitution has explicit fields, not a generic
 policy DSL. Provenance, immutable history, the threshold of seven, and the
 Guardian's inability to govern cannot be switched off through this API.
+`ROTATE_CREDENTIAL` and `REPLACE_CONTROLLER` need the six other active seats
+(6-of-6) plus the active Guardian and new-key possession, never a 6-of-7
+amendment. `REPLACE_CONTROLLER` (a different person takes a suspended seat) then
+waits a public 7-day notice during which the replaced seat's own suspended key
+may object and cancel it - `CREDENTIAL_RECOVERY.md`.
 Ordinary reference publication still uses STIR's delegated publisher workflow;
 the Seven Keys do not sign or set marketplace prices.
 

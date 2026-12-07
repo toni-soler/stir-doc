@@ -71,11 +71,58 @@ fresh, validly-signed envelope for an already-signed proposal, not a raw
 replay (`VALIDATION_WEBAUTHN_HARDWARE_CUSTODY.md` has the concrete case).
 An authenticator whose counter has never left zero (many platform
 authenticators with resident keys) is exempt from this check by
-construction. User verification (PIN/biometric) is required by default
-(`requireUserVerification` defaults to `true` client-side) but is
-independently re-checked server-side per credential
-(`user_verification_required`, captured at registration) - the server never
-trusts the client's own claim alone.
+construction.
+
+## Custody policy: user verification and device-bound credentials only (2026-12-07)
+
+A seat or Guardian credential is high-stakes enough that two rules now hold
+for **every** WebAuthn registration and assertion, enforced server-side in
+`WebAuthnCrypto.requireCustodyFlags()` regardless of what the client asked
+for (the server never trusts the client's own claim):
+
+1. **User presence and user verification.** The authenticator data must have
+   UP (bit 0) and UV (bit 2) set. A stolen security key without its PIN or
+   biometric is useless. Refusal codes: `USER_PRESENCE_REQUIRED`,
+   `USER_VERIFICATION_REQUIRED`. The former opt-out (`requireUserVerification`
+   client-side, `user_verification_required` per credential) is gone: the
+   column is now always written `true` and no longer read.
+2. **No synced passkeys.** A credential whose Backup Eligible (BE, bit 3) or
+   Backup State (BS, bit 4) flag is set is refused at registration with
+   `SYNCED_CREDENTIAL_NOT_ALLOWED`: a multi-device passkey (iCloud Keychain,
+   Google Password Manager, a password manager) can be copied to devices its
+   custodian never registered, and sometimes shared with another person, so
+   it cannot stand for "only this custodian holds this seat". Both flags are
+   re-checked at every assertion, so a credential that later reports itself
+   backed up stops counting immediately.
+
+Still allowed: hardware security keys (YubiKey, TrustKey T110 and other FIDO2
+keys with a PIN or fingerprint) and device-bound platform authenticators
+(Windows Hello/TPM, Touch ID/Secure Enclave, Android device-bound keys), as
+long as they verify the user. The client asks for
+`authenticatorSelection: { residentKey: "discouraged", userVerification:
+"required" }` and every assertion for `userVerification: "required"`; it does
+not restrict `authenticatorAttachment` to cross-platform. The refusal codes
+reach the screen as translated messages (`errorUSER_VERIFICATION_REQUIRED`,
+`errorSYNCED_CREDENTIAL_NOT_ALLOWED`, `errorUSER_PRESENCE_REQUIRED`).
+
+Honest limits: BE/BS and UV are what the authenticator reports; with
+attestation `"none"` there is no trust chain, so a malicious or buggy
+authenticator could misreport them. The policy stops ordinary synced
+passkeys and PIN-less use, not a deliberately lying device. The software
+same-device Ed25519 test credential is unaffected (it has no such flags and
+remains a dev/E2E/demo fixture only). Purchase from the manufacturer or an
+authorised reseller, an intact seal, a custodian-chosen PIN and
+self-registration at the ceremony are custody duties the manual's checklist
+asks for; STIR cannot verify them.
+
+Tests: `WebAuthnCryptoTest` (registration refused without UP, without UV,
+with BE, with BE+BS, with BS; assertion refused without UP, without UV, with
+BE and/or BS), `WebAuthnCredentialServicePostgresTest.registrationRefusesUnverifiedOrSyncedCredentials`,
+`WebAuthnSevenKeysPostgresTest.aWebauthnSeatSignatureWithoutUserVerificationOrBackedUpDoesNotCount`,
+`stir-frontend/tests/webauthn-signer.test.mjs` (ceremony options), and the
+browser proof `stir-main/scripts/webauthn_custody_policy_browser.py` (CDP
+virtual authenticators: synced refused in the UI, a real no-UV registration
+refused by the server, a device-bound UV authenticator accepted).
 
 Non-extractable WebCrypto/WebAuthn key material means the private key
 cannot be exported off the device holding it - real, but it does not mean

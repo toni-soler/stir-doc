@@ -57,7 +57,12 @@ community has decided the rule instead; it is implemented as follows.
    `NOTICE_PERIOD`, the seat, the old and new controller, the reason and
    `noticeEndsAt`; private evidence references and the signing payload stay
    restricted as before. Only one replacement can be in its notice period per
-   authority; a new replacement cannot be proposed meanwhile.
+   authority; a new replacement cannot be proposed meanwhile. Competing drafts
+   (different candidates, each with its own key) may coexist before that, but a
+   new key or credential id may be offered in only one open proposal (neither
+   activated nor objected): sending the same proposal twice is refused with
+   `409 CREDENTIAL_ALREADY_PROPOSED`. The same rule covers `ROTATE_CREDENTIAL`
+   and `APPOINT_GUARDIAN`.
 5. **Right to object.** From the proposal until the notice ends, the old
    (suspended) credential may sign exactly one thing: an objection in
    `STIR:MARKET:OBJECTION:V1` over the JCS object

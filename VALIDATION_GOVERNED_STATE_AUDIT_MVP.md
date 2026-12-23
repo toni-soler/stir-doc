@@ -808,7 +808,7 @@ componente de esos reactores cambió), confirmado además por `git status` limpi
 | `stir-main` | `slot-01/stir-main` | `claude/stir-governed-audit-mvp-slot-01` | `codex/audit-high-gate-e2e@ee4ef11` | ver `git log` en el worktree |
 | `stir-doc` | `slot-01/stir-doc` | `claude/stir-governed-audit-mvp-slot-01` | `codex/governed-state-audit-architecture@096766c` | ver `git log` en el worktree |
 
-Ningún checkout activo (`/c/Users/tonis/source/repos/stir/*`, la VM DEV en `/srv/stir/stir/*`, ni
+Ningún checkout activo (la estación de trabajo, la VM DEV, ni
 los worktrees `codex/*` preexistentes) fue tocado. `git status` en cada uno de esos tres sigue
 limpio y en su rama original — verificado antes de crear los worktrees nuevos.
 

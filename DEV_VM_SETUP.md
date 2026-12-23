@@ -1,6 +1,6 @@
 # STIR dev/staging VM setup — from bare VM to ready-for-Claude Code/Codex
 
-Purpose-built for a **dedicated development/staging VM** (working name `dev.stir.es` — used
+Purpose-built for a **dedicated development/staging VM** (working name `dev.example.org` — used
 throughout this document as a placeholder; **the final hostname may differ**, and nothing below
 depends on it being exactly this string — substitute your real choice everywhere it appears),
 distinct from the `stir.es` production host. It takes you from *VM recién creada* to *STIR completo
@@ -24,7 +24,7 @@ multi-agent (Claude Code + Codex) daily workflow.
 ## 0. Architecture objective
 
 ```
-developer machine (this PC)                    STIR-DEV VM (new, e.g. dev.stir.es)
+developer machine (this PC)                    STIR-DEV VM (new, e.g. dev.example.org)
 ──────────────────────────────                 ──────────────────────────────────
  SSH client, browser                            sshd
  git (push/pull to GitHub)          SSH ──────▶ 5 STIR repos (git clone, siblings)
@@ -45,7 +45,7 @@ developer machine (this PC)                    STIR-DEV VM (new, e.g. dev.stir.e
 external browser (your laptop/phone)
         │ HTTPS (443)
         ▼
-  dev.stir.es  ──────────────────────────────▶  Caddy (proxy container, ACME cert)
+  dev.example.org  ──────────────────────────▶  Caddy (proxy container, ACME cert)
                                                    ├─ /extensions/stir/*    → stir-ui:80
                                                    ├─ /extensions/ostris/*  → ostris-ui:80
                                                    ├─ /extensions/ledger/*  → ledger-ui:80
@@ -59,7 +59,7 @@ external browser (your laptop/phone)
 clone used to push branches to GitHub — no Docker build, no Testcontainers, no Playwright run
 happens on your PC anymore. The VM holds the actual git worktrees, runs `mvn`/`npm`/Docker builds,
 Testcontainers-backed Postgres tests, and headless-browser E2E. A real, external browser (on your
-laptop, not the VM) is the one that visits `https://dev.stir.es` for manual verification —
+laptop, not the VM) is the one that visits `https://dev.example.org` for manual verification —
 including a real WebAuthn authenticator, which cannot be driven from inside a headless VM (see
 §14).
 
@@ -103,8 +103,8 @@ apt-get update && apt-get -y upgrade
 apt-get -y install ca-certificates curl gnupg git ufw
 
 # Create a real admin user if the image dropped you in as root
-adduser stir-admin
-usermod -aG sudo stir-admin
+adduser dev-user
+usermod -aG sudo dev-user
 ```
 
 **SSH keys before disabling password auth** — do these in order, verifying each before the next:
@@ -112,10 +112,10 @@ usermod -aG sudo stir-admin
 ```sh
 # On YOUR machine, not the VM:
 ssh-keygen -t ed25519 -C "stir-dev access"
-ssh-copy-id stir-admin@<vm-ip>      # or manually append to ~/.ssh/authorized_keys on the VM
+ssh-copy-id dev-user@<vm-ip>      # or manually append to ~/.ssh/authorized_keys on the VM
 
 # From your machine, confirm key-based login actually works BEFORE touching sshd_config:
-ssh stir-admin@<vm-ip> "echo key login OK"
+ssh dev-user@<vm-ip> "echo key login OK"
 ```
 
 **If the VM sits behind a firewall/router that already forwards port 22 to a different host**
@@ -128,12 +128,12 @@ commands above:
 
 ```sh
 ssh-keygen -t ed25519 -C "stir-dev access"
-ssh-copy-id -p <ext-port> stir-admin@<public-host-or-ip>
-ssh -p <ext-port> stir-admin@<public-host-or-ip> "echo key login OK"
+ssh-copy-id -p <ext-port> dev-user@<public-host-or-ip>
+ssh -p <ext-port> dev-user@<public-host-or-ip> "echo key login OK"
 ```
 
 Every other section in this guide (§3 onward) assumes you are already inside an SSH session opened
-this same way — none of them re-invoke `ssh stir-admin@<vm-ip>` from scratch. To avoid retyping
+this same way — none of them re-invoke `ssh dev-user@<vm-ip>` from scratch. To avoid retyping
 `-p <ext-port>` for this and any future session (including reconnecting later), add an alias in
 your own `~/.ssh/config` once the key-based login above is confirmed working, then use
 `ssh stir-dev` from here on instead:
@@ -142,7 +142,7 @@ your own `~/.ssh/config` once the key-based login above is confirmed working, th
 Host stir-dev
   HostName <public-host-or-ip>
   Port <ext-port>
-  User stir-admin
+  User dev-user
 ```
 
 Only **after** key-based login is confirmed (via `-p`/the alias, whichever you set up), on the VM:
@@ -355,7 +355,7 @@ with sync_playwright() as p:
 This is what every `scripts/*_browser*.py` script does today, and what the not-yet-written
 `webauthn_hardware_custody_browser.py` will do (§17): headless Edge, driven by Playwright, against
 `http://localhost:8089` (the VM's own local dev stack — no need to go through the public
-`https://dev.stir.es` hostname for this). For WebAuthn specifically, use a **virtual authenticator**
+`https://dev.example.org` hostname for this). For WebAuthn specifically, use a **virtual authenticator**
 via Chrome DevTools Protocol, which Playwright exposes through raw CDP access:
 
 ```python
@@ -378,12 +378,12 @@ This is standard CDP functionality (`WebAuthn.enable`/`addVirtualAuthenticator`)
 Edge/Chromium and reachable from Playwright 1.62 via `BrowserContext.new_cdp_session()` — no extra
 package beyond what §6 already installs.
 
-### B. Real browser on your PC, against `https://dev.stir.es`
+### B. Real browser on your PC, against `https://dev.example.org`
 
 For manual verification (including a real hardware authenticator — see §14), you do **not** run
 anything on the VM. On your own laptop/desktop, open a real browser (any modern one — this path
 has no `channel='msedge'` constraint, that only applies to the automated Python scripts above) and
-navigate to `https://dev.stir.es` once §12–13 are done. This is the only path that can exercise a
+navigate to `https://dev.example.org` once §12–13 are done. This is the only path that can exercise a
 genuine security key or platform authenticator (Windows Hello, Touch ID, a YubiKey, etc.) — a
 headless VM has no such hardware attached and cannot simulate "a human touched a real device."
 
@@ -500,9 +500,9 @@ Real inventory, read directly from `scripts/initialize.py`, `compose.yml`,
 | `.local/secrets/storage_access_key` / `storage_secret_key` | MinIO (object storage) credentials | generated by `initialize.py` | yes | **no** |
 | `.env` (in `stir-main/`) | Compose-level overrides: ports (dev), or `STIR_PUBLIC_HOSTNAME`/`STIR_PUBLIC_BASE_URL`/`STIR_SITE_NAME`/`STIR_TENANT_CODE`/`STIR_ADMIN_EMAIL`/`STIR_SUPPORT_CONTACT` (prod overlay) | you create it (copy `.env.example`, then edit) | some values are identifying, not cryptographic | **no** — `.gitignore`d |
 | `.local/production` (empty marker file) | Tells every script (`deploy.py`, `status.py`, `restore.py`, ...) to target the `stir-prod` compose project instead of `stir-dev` | **create only if you deliberately want this VM's stack addressed as if it were the production overlay** (see the HTTPS note in §12) | no (empty file) | n/a |
-| `STIR_WEBAUTHN_RP_ID` (env, backend) | WebAuthn Relying Party ID | `application.yml` default `localhost`; **must be `dev.stir.es`** once real HTTPS is live | no | n/a (env var, not a file) |
+| `STIR_WEBAUTHN_RP_ID` (env, backend) | WebAuthn Relying Party ID | `application.yml` default `localhost`; **must be `dev.example.org`** once real HTTPS is live | no | n/a (env var, not a file) |
 | `STIR_WEBAUTHN_RP_NAME` (env, backend) | Display name shown by authenticators | default `STIR`; override to distinguish from prod if desired, e.g. `STIR (dev)` | no | n/a |
-| `STIR_WEBAUTHN_ALLOWED_ORIGINS` (env, backend) | Comma-separated allowed origins for WebAuthn `clientDataJSON.origin` checks | `application.yml` default `http://localhost:8089`; **must become `https://dev.stir.es`** | no | n/a |
+| `STIR_WEBAUTHN_ALLOWED_ORIGINS` (env, backend) | Comma-separated allowed origins for WebAuthn `clientDataJSON.origin` checks | `application.yml` default `http://localhost:8089`; **must become `https://dev.example.org`** | no | n/a |
 | osTRIS/idax-ledger/idax-shell service credentials | Internal, module-to-Postgres | provisioned automatically by `runtime-provision`/`module-migrations` from the secrets above — no separate manual step | yes (derived) | **no** |
 
 Regenerate DEV secrets from scratch (e.g. after cloning fresh, or deliberately rotating this VM's
@@ -609,17 +609,16 @@ isolated instance sharing only this VM's local Postgres.
 There are two valid paths here, and which one applies depends on whether **this VM itself** is
 directly reachable from the internet on 80/443, or whether an existing reverse proxy already sits
 in front of it on your own network. Real `stir.es` production is confirmed to be **Path A** (its
-own isolated VM, direct internet access, no LAN, no other reverse proxy in front of it) — its own
+directly internet-facing, Caddy doing its own TLS) — its
 deployment already has its own guide (`stir-main/DEPLOYMENT.md` + `HOST_PROVISIONING.md`), which
-this document does not replace or duplicate. This dev VM turned out to be **Path B**: a home LAN
-behind a router, with Nginx Proxy Manager (NPM) already handling TLS/Let's Encrypt for several
-other services on that same LAN — so this section documents both, and marks which one this
-particular VM actually uses.
+this document does not replace or duplicate. A dev VM is often **Path B**: on a private LAN behind a
+router, with an existing reverse proxy (Nginx Proxy Manager, NPM, is the example used here) already
+handling TLS/Let's Encrypt for other services. This section documents both; every address in it is
+an example.
 
-**Network-isolation note, confirmed**: `stir.es` production runs on a separate, isolated VM with
-its own direct internet access — not on this home LAN at all. The separation between DEV and PROD
-here is therefore not just secrets-level (§9) but network-level too: nothing on this LAN can reach
-production, and production cannot reach this LAN. Keep it that way — never add a route, VPN, or
+**Network isolation**: keep DEV and production on separate networks, so that the separation is not
+just secrets-level (§9) but network-level too: nothing on the DEV network should reach production,
+nor the reverse. Never add a route, VPN, or
 firewall rule connecting the two "to make testing easier."
 
 ### Path A — Caddy does its own ACME (this VM is directly internet-facing; **this is real
@@ -636,8 +635,8 @@ Certificate/account state persists in the `caddy_data` Docker volume.
 ```sh
 cd /srv/stir/stir/stir-main
 cat > .env <<'EOF'
-STIR_PUBLIC_HOSTNAME=dev.stir.es
-STIR_PUBLIC_BASE_URL=https://dev.stir.es
+STIR_PUBLIC_HOSTNAME=dev.example.org
+STIR_PUBLIC_BASE_URL=https://dev.example.org
 STIR_SITE_NAME=STIR (dev)
 STIR_TENANT_CODE=stir-dev
 STIR_ADMIN_EMAIL=you@yourdomain.example
@@ -650,12 +649,10 @@ Only use this path if the VM's own public IP genuinely receives 80/443 traffic d
 reverse proxy in between) — running this *and* Path B's NPM at the same time means two ACME clients
 racing for the same certificate, which will not work.
 
-### Path B — an existing reverse proxy (NPM) already terminates TLS on your LAN — **this is what
-this dev VM actually uses**
+### Path B — an existing reverse proxy (NPM) already terminates TLS on your LAN
 
 Skip `compose.production.yml`/`Caddyfile.production` entirely — NPM already does ACME/TLS for
-`dev.stir.es` (confirmed: NPM proxy host with a Let's Encrypt cert, Force SSL, HSTS all already
-configured for other services on the same LAN), so a second ACME client inside the stack would be
+`dev.example.org` (an NPM proxy host with a Let's Encrypt cert, Force SSL and HSTS), so a second ACME client inside the stack would be
 redundant and would fight NPM over the same domain. The stack's own Caddy just needs to serve plain
 HTTP, reachable from NPM over the LAN instead of only from `127.0.0.1`.
 
@@ -668,19 +665,19 @@ cat > /srv/stir/stir/stir-main/compose.override.yml <<'EOF'
 services:
   proxy:
     ports:
-      - "192.168.1.125:80:8088"
+      - "192.0.2.10:80:8088"
 EOF
 echo 'compose.override.yml' >> /srv/stir/stir/stir-main/.git/info/exclude
 ```
 
-(`192.168.1.125` is this specific VM's confirmed LAN IP — adjust if yours differs.
+(`192.0.2.10` is an example address — use your VM's own LAN IP.
 `compose.override.yml` is the filename Docker Compose v2 auto-loads alongside `compose.yml`, no
 `-f` needed. `.git/info/exclude` is git's own mechanism for a personal, local-only ignore rule —
 nothing tracked or shared is touched. Compose *appends* to the base file's `ports:` list rather than
 replacing it, so `http://localhost:8089` on the VM itself keeps working too, per §6.A.)
 
-In NPM: Forward Hostname/IP = this VM's LAN IP (`192.168.1.125`), Forward Port = `80`, Scheme =
-`http` — matches what was already configured. No `.env`/`STIR_PUBLIC_HOSTNAME` marker or
+In NPM: Forward Hostname/IP = this VM's LAN IP (`192.0.2.10`), Forward Port = `80`, Scheme =
+`http`. No `.env`/`STIR_PUBLIC_HOSTNAME` marker or
 `compose.production.yml` overlay needed on the VM side; bring the stack up the normal dev way
 (§15/§16), no `-f compose.production.yml`.
 
@@ -692,7 +689,7 @@ this VM no longer needs to accept 80/443 from the raw internet, only from NPM's 
 sudo ufw delete allow 80/tcp
 sudo ufw delete allow 443/tcp
 sudo ufw delete allow 443/udp
-sudo ufw allow from 192.168.1.0/24 to any port 80 proto tcp   # adjust to your real LAN subnet
+sudo ufw allow from 192.0.2.0/24 to any port 80 proto tcp   # adjust to your real LAN subnet
 sudo ufw status verbose
 ```
 
@@ -713,21 +710,21 @@ utilities), `dig`/`nslookup` are not present — install them first:
 sudo apt-get -y install dnsutils
 ```
 
-1. Create an `A` record (and `AAAA` if the VM has IPv6) for `dev.stir.es` (or whatever hostname you
+1. Create an `A` record (and `AAAA` if the VM has IPv6) for `dev.example.org` (or whatever hostname you
    settle on) pointing at whatever host actually terminates TLS for it — **this VM's public IP for
-   Path A**, or **your home connection's public IP (reaching NPM via your router's port-forward)
+   Path A**, or **your network's public IP (reaching NPM via your router's port-forward)
    for Path B**.
 2. Wait for propagation, then confirm from **outside** your network entirely (a phone on mobile
    data works well for this — testing from inside the same LAN can misleadingly succeed via local
    DNS/routing even if the public path is broken):
    ```sh
-   dig +short dev.stir.es
-   # or: nslookup dev.stir.es
+   dig +short dev.example.org
+   # or: nslookup dev.example.org
    ```
 3. Confirm HTTPS actually works end to end:
    ```sh
-   curl -sv http://dev.stir.es 2>&1 | head -20      # expect a redirect to https://
-   curl -sv https://dev.stir.es 2>&1 | head -20      # expect a valid TLS handshake + STIR/Shell response
+   curl -sv http://dev.example.org 2>&1 | head -20      # expect a redirect to https://
+   curl -sv https://dev.example.org 2>&1 | head -20      # expect a valid TLS handshake + STIR/Shell response
    ```
 4. **Path A only**: Caddy's ACME issuance happens automatically on first request once DNS resolves
    correctly — `docker compose -f compose.yml -f compose.production.yml logs -f proxy` shows the
@@ -755,20 +752,20 @@ stir:
     allowed-origins: ${STIR_WEBAUTHN_ALLOWED_ORIGINS:http://localhost:8089}
 ```
 
-| | `http://localhost:8089` (VM-local, §6.A) | `https://dev.stir.es` (real domain, §12–13) | `https://stir.es` (production — never reuse) |
+| | `http://localhost:8089` (VM-local, §6.A) | `https://dev.example.org` (real domain, §12–13) | `https://stir.es` (production — never reuse) |
 |---|---|---|---|
-| `STIR_WEBAUTHN_RP_ID` | `localhost` (default; browsers accept this one specific unregistered value) | **`dev.stir.es`** | `stir.es` |
-| `STIR_WEBAUTHN_ALLOWED_ORIGINS` | `http://localhost:8089` (default) | **`https://dev.stir.es`** | `https://stir.es` |
+| `STIR_WEBAUTHN_RP_ID` | `localhost` (default; browsers accept this one specific unregistered value) | **`dev.example.org`** | `stir.es` |
+| `STIR_WEBAUTHN_ALLOWED_ORIGINS` | `http://localhost:8089` (default) | **`https://dev.example.org`** | `https://stir.es` |
 | HTTPS required? | No — `localhost` is WebAuthn's one exception | **Yes** — any other RP ID requires a secure context (HTTPS) | Yes |
-| Credentials portable between columns? | **No.** WebAuthn binds a credential to the exact RP ID it was created under. A credential registered under `rp-id: localhost` is cryptographically scoped to `localhost` and will not be offered by the authenticator for `dev.stir.es`, and vice versa. | — | — |
+| Credentials portable between columns? | **No.** WebAuthn binds a credential to the exact RP ID it was created under. A credential registered under `rp-id: localhost` is cryptographically scoped to `localhost` and will not be offered by the authenticator for `dev.example.org`, and vice versa. | — | — |
 
 **Set the two env vars via `compose.production.yml`'s `stir` service environment** (or your own
 `.env`, following the same `${VAR:?...}`/`${VAR:-...}` pattern the file already uses for
-`STIR_PUBLIC_HOSTNAME` etc.) once you actually run this VM behind `https://dev.stir.es` — the RP ID
-must be a registrable domain suffix of the origin (WebAuthn spec requirement), which `dev.stir.es`
-satisfies for the origin `https://dev.stir.es` trivially (they're the same host).
+`STIR_PUBLIC_HOSTNAME` etc.) once you actually run this VM behind `https://dev.example.org` — the RP ID
+must be a registrable domain suffix of the origin (WebAuthn spec requirement), which `dev.example.org`
+satisfies for the origin `https://dev.example.org` trivially (they're the same host).
 
-**Never let `dev.stir.es` and `stir.es` share a Guardian, a Seven Keys authority, or any registered
+**Never let `dev.example.org` and `stir.es` share a Guardian, a Seven Keys authority, or any registered
 WebAuthn credential.** A constitutional seat bootstrapped on this DEV VM (§17) is a disposable
 development/test authority — real per `WEBAUTHN_HARDWARE_CUSTODY.md`'s "TEST CEREMONY / NOT
 DISTRIBUTED CUSTODY" labeling once that doc exists (§17), never something to later "promote" to
@@ -782,8 +779,8 @@ involved, and it never needs a real domain — `http://localhost:8089`'s default
 is sufficient for it.
 
 **Manual validation with a real authenticator** (only meaningful over HTTPS, so only against
-`https://dev.stir.es` from your own machine, §6.B): use your laptop's own Windows Hello/Touch ID,
-or a real USB security key, in an actual browser session against `https://dev.stir.es`. This is a
+`https://dev.example.org` from your own machine, §6.B): use your laptop's own Windows Hello/Touch ID,
+or a real USB security key, in an actual browser session against `https://dev.example.org`. This is a
 one-off manual check, not part of any automated gate — document what you tried and the result, but
 do not attempt to script it or make it a CI requirement (matching the original MVP brief: *"Añadir
 además una validación manual/documentada con authenticator real... sin convertirla en requisito
@@ -1221,9 +1218,9 @@ python3 scripts/smoke.py
 [ ] .local/secrets/* generated via scripts/initialize.py (this VM's own, never copied from prod)
 [ ] PostgreSQL up, module-migrations completed, V1..V16 present in stir.flyway_schema_history
 [ ] osTRIS / IDAX Shell / IDAX Ledger containers healthy (docker compose ps)
-[ ] DNS for dev.stir.es resolves to this VM (dig +short)
-[ ] HTTPS live at https://dev.stir.es (curl -sv, valid cert, Caddy logs show ACME success)
-[ ] STIR_WEBAUTHN_RP_ID / STIR_WEBAUTHN_ALLOWED_ORIGINS set to dev.stir.es / https://dev.stir.es
+[ ] DNS for dev.example.org resolves to this VM (dig +short)
+[ ] HTTPS live at https://dev.example.org (curl -sv, valid cert, Caddy logs show ACME success)
+[ ] STIR_WEBAUTHN_RP_ID / STIR_WEBAUTHN_ALLOWED_ORIGINS set to dev.example.org / https://dev.example.org
 [ ] mvn clean verify → 216/216 (stir-backend, on this VM, not just carried over from the old PC)
 [ ] npm test / npm run build / npm run i18n:validate all green (stir-frontend, on this VM)
 [ ] docker compose build (or scripts/deploy.py) completes without OOM

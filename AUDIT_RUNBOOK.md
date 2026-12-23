@@ -17,7 +17,7 @@ Ejecutar la matriz de ataques del encargo por áreas. Para concurrencia, enviar 
 
 ## 3. Recorrido HTTPS real
 
-Desde navegador integrado y, cuando aplique, authenticator virtual: `https://dev.stir.es` → reverse proxy → frontend → API → DB/osTRIS. Registrar origen, certificado, cookies (flags, SameSite), CORS, CSP, sesiones, upload y descarga de fotos. Recorrer alta/login, OFFER/WANTED, negociación/Agreement, exchange, reference, ordinary governance, consent, integrity, Seven Keys y WebAuthn. Usar sólo fixtures `AUDIT-*`. El authenticator virtual prueba contratos de navegador, no custodia física ni propiedades de hardware.
+Desde navegador integrado y, cuando aplique, authenticator virtual: `https://dev.example.org` → reverse proxy → frontend → API → DB/osTRIS. Registrar origen, certificado, cookies (flags, SameSite), CORS, CSP, sesiones, upload y descarga de fotos. Recorrer alta/login, OFFER/WANTED, negociación/Agreement, exchange, reference, ordinary governance, consent, integrity, Seven Keys y WebAuthn. Usar sólo fixtures `AUDIT-*`. El authenticator virtual prueba contratos de navegador, no custodia física ni propiedades de hardware.
 
 Checklist manual con authenticator físico en navegador externo: registrar RP ID y origin; inscripción de cada seat/Guardian desde dispositivo titular; confirmación UV; firma 7-of-7; rechazo 6-of-7; replay/rotación/revocación; ceremonia cross-device para rotar; pérdida de controller y comportamiento fail-closed. No completar una ceremonia constitucional real fuera de AUDIT-*.
 

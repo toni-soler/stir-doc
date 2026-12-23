@@ -8,6 +8,8 @@ STIR uses the public IDAX Open Core, IDAX Shell, IDAX Ledger and osTRIS 0.4 base
 
 Start with [Architecture](ARCHITECTURE.md), [Domain](DOMAIN_MODEL.md), [Integration](OSTRIS_INTEGRATION.md), [Public boundary](PUBLIC_SOFTWARE_BOUNDARY.md) and [Readiness](IMPLEMENTATION_READINESS.md). Run the local instance from sibling `stir-main`.
 
+Checking that a person is behind an account, without keeping their documents: [Identity verification](IDENTITY_VERIFICATION.md).
+
 Independent distributions: [Community extension guide (proposal)](COMMUNITY_EXTENSION_GUIDE.md) and [FreeFolk Market preparation](FREEFOLK_MARKET_PREPARATION.md). These distinguish current extension points from contracts still to implement.
 
 First catalog consumer implementation and executed checks: [Community extension validation](VALIDATION_COMMUNITY_EXTENSION.md).

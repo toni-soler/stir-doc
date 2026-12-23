@@ -40,7 +40,7 @@ Offers are append-only and never edited: a counter-offer creates a new Offer row
 
 Accepting freezes the head Offer's status to ACCEPTED, closes the Negotiation (ACCEPTED), and creates exactly one Agreement (unique per Negotiation) plus its AgreementSnapshot in the same transaction. The Agreement's economicPhase is AWAITING_ECONOMIC_EXECUTION: an Agreement is a commercial commitment between STIR parties, never itself an osTRIS economic completion (see TRANSACTION_LIFECYCLE.md/OSTRIS_INTEGRATION.md).
 
-Deferred: multiple marketplaces per tenant, category administration, geography, quantity units, star ratings, M-of-N multi-device signing UI, attachment retention/lifecycle policy beyond soft-delete, participant verification/KYC.
+Deferred: multiple marketplaces per tenant, category administration, geography, quantity units, star ratings, M-of-N multi-device signing UI, attachment retention/lifecycle policy beyond soft-delete. Participant verification exists since V31: `IDENTITY_VERIFICATION.md`.
 
 ## Economic exchange lifecycle (0.3)
 

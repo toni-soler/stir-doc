@@ -142,13 +142,13 @@ entirely and were not part of any of the five governed-state-audit reaudit round
 
 **Status: STARTED, BLOCKED at gate item 1 by a real HIGH finding (`INT-P1-001`), now remediated in
 a narrow follow-up branch pending its own short independent reaudit - see the next section.** VM
-DEV connection was confirmed (`ssh -p 12522 stir-admin@2.139.185.159`, user-provided). Before
+DEV connection was confirmed (`ssh -p <SSH_PORT> dev-user@dev.example.internal`, example values). Before
 touching anything: confirmed the active `stir-dev` stack (10 containers, `stir-dev_postgres_data`/
 `stir-dev_minio_data`, `stir-dev_data`/`stir-dev_edge` networks) and an unrelated leftover
 `stir-audit-restore-20260928-*` project from an earlier Codex session - neither touched.
 
 Isolated workspace: fresh clone of all five repos' just-pushed `main` (verified HEADs matched
-exactly) into `/home/stir-admin/stir-audit-verify/stir/`, `stir-main`'s own `scripts/initialize.py`
+exactly) into `/home/dev-user/stir-audit-verify/stir/`, `stir-main`'s own `scripts/initialize.py`
 pinned vendor (IDAX Core/Shell, osTRIS, IDAX Ledger) with its own synthetic secrets, Compose project
 `stir-audit-verify` (the committed `compose.yml` has a hardcoded `name: stir-dev` - overridden
 explicitly with `-p` on every call; host ports remapped via env vars to avoid colliding with the
@@ -239,7 +239,7 @@ not remove it). `audit-verifier`: **41 → 43 tests, all passing.** `stir-backen
 **228/228, unchanged.**
 
 **Idax-core-first reproduction on the real VM (not just Testcontainers):** copied the two fixed
-migration files onto the existing isolated clone at `/home/stir-admin/stir-audit-verify/stir/
+migration files onto the existing isolated clone at `/home/dev-user/stir-audit-verify/stir/
 stir-backend/`, brought up a **fresh**, differently-named Compose project (`stir-audit-verify-fix2`
 - a clean volume/network, per the remediation order's instruction to never reuse the original
 failure's evidence volume) with just `postgres`+`core-migrations`+`module-migrations` - the exact

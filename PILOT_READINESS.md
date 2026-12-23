@@ -31,7 +31,7 @@ Ledger) sobre la VM DEV está pendiente y se documentará por separado en
 | Control | Evidencia actual | Estado |
 |---|---|---|
 | Baseline cinco repos STIR PC | HEAD/branch/status/remote registrados en `FULL_SYSTEM_AUDIT.md` | VERIFICADO en PC |
-| Baseline VM y pins reales | SSH puerto 12522, cinco HEAD coincidentes, STIR V16, PostgreSQL 17.11, contenedores, imágenes, volúmenes y runtimes registrados; `stir-main/.venv/` no versionado | PARCIAL; checkout VM sin modificar |
+| Baseline VM y pins reales | Acceso SSH, cinco HEAD coincidentes, STIR V16, PostgreSQL 17.11, contenedores, imágenes, volúmenes y runtimes registrados; `stir-main/.venv/` no versionado | PARCIAL; checkout VM sin modificar |
 | Clean PostgreSQL V1–V16 + backend | Testcontainers PostgreSQL 17.11; 216 tests PASS | VERIFICADO localmente |
 | Autorización de rol DB comunitario | V17: cero tablas STIR con DML `idax_admin`; en copia DEV, `idax_app` todavía insertó constitución y FINAL sin autoridad (`AUD-012`) | HIGH ABIERTO; límite de confianza pendiente |
 | Commit económico ante osTRIS | PRE-FIX: 503/firmas incompletas causan `REJECTED`; POST-FIX: pendientes/retry y journal único tras fallos controlados | REVALIDATED local/main; VM pendiente |

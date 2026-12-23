@@ -28,6 +28,10 @@ community, also while verification is switched off.
 `GET …/identity/v1/security/retention-status` answers `healthy: false` if anything outlived its period.
 Monitor it.
 
+A deleted wrapped key stays in PostgreSQL's dead rows and write-ahead log for a while. With the keys in OpenBao, rotating and
+retiring the evidence key makes every such copy useless
+([cryptographic erasure](../../OPENBAO_KYC_INTEGRATION.md#cryptographic-erasure)). It adds to deleting the file; it does not replace it.
+
 ## Backups
 
 Deleting from production and keeping a copy for ever is not deleting. So:
@@ -35,7 +39,7 @@ Deleting from production and keeping a copy for ever is not deleting. So:
 - `scripts/backup.py` does not archive the `identity_evidence` volume, and leaves the rows holding
   wrapped keys and upload slots out of the dump.
 - **Exclude that volume from host-level snapshots and filesystem backups.** A snapshot of the whole host
-  within the hours a picture lives contains the ciphertext, its wrapped key and the keyring together.
+  within the hours a picture lives contains the ciphertext and its wrapped key, and the keyring too if there is one.
   This is the operator's part and STIR cannot check it.
 - Store the keyring apart from the backups. Together, they allow guessing the document numbers behind
   the fingerprints.
@@ -47,7 +51,7 @@ Deleting from production and keeping a copy for ever is not deleting. So:
 ## Erasure
 
 *Erase my verified identity* destroys pictures, credential and claims, removes type and country from past
-results, and cuts the link from the account to the subject. What remains hangs from a random id with no
+results, deletes the identity notices, and cuts the link from the account to the subject. What remains hangs from a random id with no
 way back to the account: outcomes, signals, and for 180 days the fingerprint, so that an exclusion is not
 undone by erasing and returning. The person's marketplace and economic records never depended on it.
 Whether those 180 days are justified is a question for the legal review.

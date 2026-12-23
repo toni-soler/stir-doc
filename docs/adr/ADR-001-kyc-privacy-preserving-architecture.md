@@ -55,6 +55,15 @@ exists and is a community's explicit choice.
 **STIR's roster grants access, not platform roles.** The platform superuser passes every permission check
 in IDAX Core, so permissions cannot be the boundary. `idax_admin` has no grant on these tables.
 
+**Keys that cannot be exported** (added 2026-12-23, after the red team). The three families can live in OpenBao's Transit engine. The
+mode is chosen by configuration; there is no fallback, because a key invented during an outage is worse than the outage. Signatures
+are verified in STIR with public keys, so an outage stops new verifications and not the people already verified. `encrypt` with a
+key made in STIR was preferred to `datakey`, which ignores the context that ties a key to its row. Sharing an instance with
+other applications is accepted under conditions ([OPENBAO_KYC_INTEGRATION](../../OPENBAO_KYC_INTEGRATION.md)).
+
+**The credential names its holder.** An opaque subject was not enough: the link from subject to account is a column, and whoever
+writes in the database could move it. The holder is a digest with the credential's nonce, and goes when the person is erased.
+
 ## Consequences
 
 - A breach of STIR's identity verification is not, by itself, a database of reusable documents and faces.
@@ -62,4 +71,5 @@ in IDAX Core, so permissions cannot be the boundary. `idax_admin` has no grant o
 - Rotating the fingerprint key cannot recompute old fingerprints; old key versions stay until theirs
   expire or are retired.
 - Whoever controls the running STIR process can use its keys and see the pictures passing through. That
-  risk is reduced in time, not removed; a KMS or HSM behind `KeyManagementService` narrows it.
+  risk is reduced in time, not removed. With OpenBao they can use the keys while they are there, slowly and
+  leaving a trace, and take none away.

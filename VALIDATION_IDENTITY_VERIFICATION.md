@@ -1,5 +1,33 @@
 # Validation: identity verification
 
+## Second pass: red team, hardening and OpenBao
+
+2026-12-23, on a new isolated stack, with a disposable OpenBao 2.7.4 (TLS, raft, audit) that already kept a pretend neighbour application. **No real
+OpenBao or host was touched.** What was attacked and found: [red team](docs/security/kyc-red-team.md).
+
+| Gate | Result |
+|---|---|
+| Baseline before any change | `stir-backend` green; of the 14 new attack tests, 10 worked against it, and the two worst were followed to an IA3 credential in the wrong hands |
+| `stir-backend` `mvn verify`, with real PostgreSQL and OpenBao | 427 tests, 0 failures (399 before): 14 attacks, 9 on the key service, 5 of the whole flow with OpenBao |
+| `identity-engine`, unprivileged, read-only, without network | 16 of 16 |
+| `stir-frontend` `npm test`, `i18n:validate` | 111 tests; 12 locales, 1337 keys each |
+| `test_identity_keys.py` | 3 of 3 |
+| `openbao_kyc_e2e.py` | Pass, also inside a namespace |
+| `identity_e2e.py` | Pass with a keyring, and with OpenBao after a hand-over |
+| `identity_redteam_e2e.py` | Pass with a keyring, and with OpenBao not answering, sealed, unreachable, rotated and retired |
+| `identity_browser.py` | Pass, with OpenBao |
+| Regression E2E on that stack: smoke, multitenant, marketplace, economic exchange, ordinary governance, essential needs, credit floor, platform admin refusal, community authority, governed boundary, agreement cases, manual, screenshots | Pass (13 of 13), with OpenBao |
+
+**`audit-verifier`, compared under the same conditions.** `main` does not start its container with Testcontainers 1.20.6 on Docker 29, so
+`main` was run with only that version changed to 1.21.4, as the branch has. The same 43 tests; the same 21 fail (2 failures, 19 errors),
+one by one. 19 have the same message. The other two expect migration 19 to be the last and find 30 on `main` and 31 on the branch
+(32 after this pass). They come from V20, which withdrew the grants the tests use. Not a regression.
+
+Still not validated: everything in "Not validated" below, plus a real OpenBao with its network, firewall and backups, more than one `stir`
+instance sharing it, and an attack by somebody who did not write the code.
+
+## First pass
+
 2026-12-23, on an isolated Compose project built from this branch, with the real engine (Tesseract,
 YuNet, SFace) and PostgreSQL 17. Design: `IDENTITY_VERIFICATION.md`.
 

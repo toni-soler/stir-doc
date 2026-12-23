@@ -5,10 +5,13 @@ pictures. The rule everything here follows: **a document and a selfie are proces
 record.** Whoever steals the whole database and the evidence volume tomorrow finds opaque ids, a level,
 a country, keyed fingerprints and wrapped keys; not a document, a face, a name or a number.
 
+**Before real people use it:** the [production checklist](docs/security/kyc-production-checklist.md).
+
 Decision record: [ADR-001](docs/adr/ADR-001-kyc-privacy-preserving-architecture.md). Security:
 [data flow](docs/security/kyc-data-flow.md), [threat model](docs/security/kyc-threat-model.md),
 [retention](docs/security/kyc-data-retention.md), [incident response](docs/security/kyc-incident-response.md),
-[key rotation](docs/security/kyc-key-rotation.md). Evidence:
+[key rotation](docs/security/kyc-key-rotation.md), [red team](docs/security/kyc-red-team.md). Keys in OpenBao:
+[OPENBAO_KYC_INTEGRATION](OPENBAO_KYC_INTEGRATION.md). Evidence:
 [validation](VALIDATION_IDENTITY_VERIFICATION.md).
 
 **It is not certified KYC.** It does not satisfy an anti-money-laundering obligation, and processing
@@ -62,19 +65,20 @@ account ─► IdentitySubject ─► IdentityVerification ─► evidence (temp
 
 | Piece | Where |
 |---|---|
-| Tables, RLS, guards | `V31__identity_verification.sql` |
+| Tables, RLS, guards | `V31__identity_verification.sql`, `V32__identity_hardening.sql` |
 | Person's flow, slots, erasure | `IdentityVerificationService`, `IdentityController` |
 | Processing | `IdentityProcessor` (no transaction held), `IdentityResultService` |
 | Rules | `IdentityVerificationDecisionEngine` |
 | Review, operation | `IdentityReviewService`, `IdentityAdminService`, `IdentityOperationsController` |
 | Destruction | `IdentityPurgeService`, `KycEvidencePurgeJob` (every minute) |
-| Keys | `KeyManagementService` → `LocalKeyManagementService` |
+| Keys | `KeyManagementService` → `OpenBaoKeyManagementService` (recommended) or `LocalKeyManagementService` (a mounted file) |
 | Credential | `CredentialIssuer`, `CredentialVerifier` |
 | Ledger door, closed | `IdentityProofPublisher` |
 | Pictures | `stir-backend/identity-engine` (isolated container) |
 
 **The engine** is the only place a picture is decoded. It runs one short-lived, resource-limited process
-per job, in a container with no route out, no database, no writable disk and no capability. It uses
+per job and kills whatever that job leaves behind, in a container with no route out (not even to its host),
+no database, nowhere to write and no capability. It uses
 Tesseract for text and two OpenCV Zoo models, YuNet (MIT) and SFace (Apache-2.0). InsightFace's published
 weights were rejected because their licence is for research only. It returns readings and similarity
 numbers; face features never leave the process.
@@ -86,7 +90,8 @@ or goes to a person too, if the community wants every result confirmed, **which 
 
 **The credential** is Ed25519-signed RFC 8785 JSON with issuer, subject, level, claims, validity and a
 random nonce; its fields map onto a W3C Verifiable Credential. STIR trusts the signature, not the row:
-a credential inserted by SQL is worth nothing without the signing key.
+a credential inserted by SQL is worth nothing without the signing key. It also names, as a digest, the account
+it was issued to, so moving a verified subject to another account in the database moves nothing.
 
 ## Who may do what
 
@@ -101,7 +106,7 @@ The permission string only says "a member of this community". The real gate is S
 | Community authority | | | names the three | | |
 | Platform administrator | no access at all: the database role has no grant | | | | |
 
-Nobody reviews themselves. The database, not only the code, limits a reviewer to the verification they
+Nobody reviews themselves, **nobody names themselves reviewer, and a reviewer holds no other role**. The database, not only the code, limits a reviewer to the verification they
 hold. Reasons are codes: there is no free text to type a name into.
 
 ## API
@@ -128,6 +133,8 @@ Off unless installed, and then off in each community until it is switched on.
 
 1. `python scripts/initialize.py` creates the keyring and the engine token (kept afterwards). Copy
    `.local/secrets/identity_keyring` off the host, **apart from the backups**.
+   For real people keep the keys in [OpenBao](OPENBAO_KYC_INTEGRATION.md) instead: with a keyring, whoever
+   takes the host has the pictures in flight and the keys that open them.
 2. `touch .local/identity`, then deploy as usual (`deploy.py`, `update.py`), or add
    `-f deploy/compose.identity.yml` by hand. The engine needs about 1.5 GB of memory while it works.
 3. The community authority names a reviewer, an administrator and a security person in
@@ -164,15 +171,16 @@ STIR refuses to start with it when production checks are on.
 | Verifications stay "in progress" | Engine down (dashboard says so). Retried each minute, three times; then the person is asked to try again. |
 | Document never readable | Photo of a screen, glare, cropped lines. Only ICAO documents with a machine-readable zone work: no driving licences. |
 | "Pictures should have been deleted already" | The purge job is not running or cannot write. Treat it as an incident. |
+| Everything "not available", dashboard `keys.service` not `UP` | OpenBao. See [OPENBAO_KYC_INTEGRATION](OPENBAO_KYC_INTEGRATION.md#when-it-does-not-work). Nobody loses anything meanwhile. |
 | Everyone lost verification after a restore | The keyring is not the one that signed them. |
 
 ## Known limits
 
 - Check digits prove a reading, not a document. No chip is read and no security feature is examined.
-- The head turn stops a copied photograph. It does not stop a prepared video, a mask or an injected
-  camera; there is no certified liveness (ISO 30107-3).
-- A replayed picture is recognised only if it is the same file. Re-encoding it defeats that check; the
-  session, the one-use slots and the random side remain.
+- **There is no strong liveness**, only a pose asked for. It makes one copied photograph harder to use. Two
+  photographs, a prepared video, a mask or an injected camera can satisfy it (no ISO 30107-3 evaluation).
+- A replayed picture is recognised by its pixels, whatever bytes surround them. Photographed again or saved
+  again with loss it is a new one; the session, the one-use slots and the random side remain.
 - SFace was not evaluated here for bias across age, sex or skin tone. This is another reason for the
   human default.
 - Rate limits live in memory, per instance, like the rest of STIR's.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Identity verification: red team, hardening and OpenBao
+
+`docs/security/kyc-red-team.md`: what was attacked, the seventeen findings (one critical, four high), what is not fixed and why, and what a thief gets in each case. `OPENBAO_KYC_INTEGRATION.md`: the three keys in OpenBao's Transit engine, apart from anything else the instance keeps. `docs/security/kyc-production-checklist.md`. Threat model, ADR-001, data flow, retention, incidents and rotation updated.
+
 ## Identity verification
 
 `IDENTITY_VERIFICATION.md`, ADR-001, and under `docs/security/` the data flow, threat model, retention, incident response and key rotation. Validation: `VALIDATION_IDENTITY_VERIFICATION.md`.

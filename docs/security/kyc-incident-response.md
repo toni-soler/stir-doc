@@ -18,9 +18,22 @@ the audit trail (`GET …/security/audit`) says which verifications those were.
 | Everyone verifies again | *Ask everyone to verify again* |
 | Rotate or remove a key | [Key rotation](kyc-key-rotation.md) |
 
+With the keys in OpenBao, its operator has switches of their own, which act on STIR alone and at once
+([list](../../OPENBAO_KYC_INTEGRATION.md#incidents)): `disable evidence|signing|fingerprint|all`, `revoke-credentials`, `rotate`, `retire`.
+
 ## By scenario
 
-**Server or keyring compromised.** Delete every picture. Take the host offline and rebuild it. Replace all
+**A token or SecretID of OpenBao stolen.** `revoke-credentials`. Read OpenBao's audit trail for what that role did and from where. If
+it signed, `rotate signing`, `retire signing`, and ask everyone to verify again. If it computed many fingerprints, treat document
+numbers as guessed. Other applications on the instance are not affected: that role reaches nothing of theirs.
+
+**OpenBao itself, its root token or its unseal keys.** It is an incident of **every application on the instance**: their owners
+replace what it kept. For STIR, set up a new instance, ask everyone to verify again and delete every picture. Do not reuse any key.
+
+**OpenBao down or sealed.** Not a breach. Verifications wait and pictures are still deleted on time. Do not put a keyring in its
+place: new work would be signed with a key that is not protected.
+
+**Server or keyring compromised.** With OpenBao, `revoke-credentials` first: from then on a copy of the disk opens nothing. Delete every picture. Take the host offline and rebuild it. Replace all
 three key families and retire the old versions; retire the fingerprints of the old version; ask everyone
 to verify again. Pictures in flight during the intrusion must be assumed seen: those people are to be
 told.
